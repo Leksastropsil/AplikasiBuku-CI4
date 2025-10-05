@@ -1,68 +1,178 @@
-# CodeIgniter 4 Application Starter
+# Aplikasi Buku (Tugas UTS)
 
-## What is CodeIgniter?
+- **Nama:** Leksa Andana Oktaviansa
+- **No. Absen:** 29
+- **Kelas:** XII RPL 1
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+---
 
-This repository holds a composer-installable app starter.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+## Deskripsi Proyek
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+Ini adalah dokumentasi untuk backend API service Proyek Aplikasi Buku. API ini menyediakan endpoint untuk otentikasi pengguna (login & registrasi) dan manajemen data buku.
+## Dokumentasi API
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+Base URL untuk semua endpoint adalah: `http://localhost:8080`
 
-## Installation & updates
+---
 
-`composer create-project codeigniter4/appstarter` then `composer update` whenever
-there is a new release of the framework.
+### Otentikasi (Authentication)
 
-When updating, check the release notes to see if there are any changes you might need to apply
-to your `app` folder. The affected files can be copied or merged from
-`vendor/codeigniter4/framework/app`.
+Endpoint yang berhubungan dengan manajemen akun pengguna.
 
-## Setup
+#### `POST /api/auth/login`
 
-Copy `env` to `.env` and tailor for your app, specifically the baseURL
-and any database settings.
+Endpoint untuk memvalidasi kredensial dan memberikan token akses saat login berhasil.
 
-## Important Change with index.php
+**Request Body:**
+```json
+{
+  "email": "user@example.com",
+  "password": "password123"
+}
+```
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+**Success Response (200 OK):**
+```json
+{
+    "status": "success",
+    "data": {
+        "token": "random_auth_key_string_yang_panjang...",
+        "user": {
+            "id": 1,
+            "email": "user@example.com"
+        }
+    }
+}
+```
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+**Failure Response (400 Bad Request):**
+```json
+{
+    "status": 400,
+    "error": 400,
+    "messages": {
+        "error": "Email Tidak Ditemukan atau Password Tidak Valid"
+    }
+}
+```
 
-**Please** read the user guide for a better explanation of how CI4 works!
+---
 
-## Repository Management
+#### `POST /api/auth/registrasi`
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+Endpoint untuk membuat akun pengguna baru.
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
+**Request Body:**
+```json
+{
+  "nama": "Nama Lengkap",
+  "email": "userbaru@example.com",
+  "password": "password123"
+}
+```
 
-## Server Requirements
+**Success Response (201 Created):**
+```json
+{
+    "status": "success",
+    "message": "Registrasi berhasil."
+}
+```
 
-PHP version 8.1 or higher is required, with the following extensions installed:
+---
 
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
+### Buku (Books)
 
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - If you are still using PHP 7.4 or 8.0, you should upgrade immediately.
-> - The end of life date for PHP 8.1 will be December 31, 2025.
+Endpoint untuk operasi CRUD pada data buku.
 
-Additionally, make sure that the following extensions are enabled in your PHP:
+#### `GET /api/books`
 
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+Mengambil semua daftar buku yang ada di database.
+
+**Success Response (200 OK):**
+```json
+[
+    {
+        "id": 1,
+        "title": "Judul Buku Pertama",
+        "author": "Penulis A",
+        "coverUrl": "https://example.com/cover1.jpg",
+        "description": "Deskripsi singkat buku pertama.",
+        "rating": 4.5
+    },
+    {
+        "id": 2,
+        "title": "Judul Buku Kedua",
+        "author": "Penulis B",
+        "coverUrl": "https://example.com/cover2.jpg",
+        "description": "Deskripsi singkat buku kedua."
+    }
+]
+```
+
+> **Catatan:** Field `rating` bersifat opsional.
+
+---
+
+#### `POST /api/books`
+
+Menambahkan buku baru ke dalam database.
+
+**Request Body:**
+```json
+{
+  "title": "Buku Baru yang Keren",
+  "author": "Penulis C",
+  "coverUrl": "https://example.com/cover3.jpg",
+  "description": "Deskripsi untuk buku baru.",
+  "rating": 4.8
+}
+```
+
+**Success Response (201 Created):**
+```json
+{
+    "status": "success",
+    "message": "Buku berhasil ditambahkan."
+}
+```
+
+---
+
+#### `PUT /api/books/{id}`
+
+Memperbarui data buku yang sudah ada berdasarkan ID.
+
+Contoh URL: `http://localhost:8080/api/books/1`
+
+**Request Body:**
+```json
+{
+  "title": "Judul Buku Setelah Diedit",
+  "author": "Nama Penulis yang Diedit",
+  "rating": 4.2
+}
+```
+
+**Success Response (200 OK):**
+```json
+{
+    "status": "success",
+    "message": "Buku berhasil diperbarui."
+}
+```
+
+---
+
+#### `DELETE /api/books/{id}`
+
+Menghapus data buku dari database berdasarkan ID.
+
+Contoh URL: `http://localhost:8080/api/books/1`
+
+**Success Response (200 OK):**
+```json
+{
+    "status": "success",
+    "message": "Buku berhasil dihapus."
+}
